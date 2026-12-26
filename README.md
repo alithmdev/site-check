@@ -14,7 +14,7 @@ Most website checkers give a score for speed and search. This one only asks: can
 
 ## What it looks for
 
-- Quote and booking buttons that go nowhere, or only back to the front page
+- Quote and booking buttons that go nowhere, or only back to the front page. If a script could still make one work, it says “tap this one yourself” and doesn’t call it broken
 - A phone number that can’t be tapped, or that dials another number than the one shown
 - Forms that are missing, or that send the answers without protection
 - Raw code, sample emails and sample addresses left over from the website builder

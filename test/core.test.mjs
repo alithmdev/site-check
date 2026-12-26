@@ -55,6 +55,9 @@ const FINE = [
 for (const [name, body] of FINE) test(`leaves alone: ${name}`, () => assert.deepEqual(ids(body), []))
 
 test('a button that a script opens is only a maybe', () => assert.deepEqual(ids('<a href="#" class="popup-btn">Get a quote</a>'), ['unsure:button-script']))
+test('an empty button on a page with scripts is something to tap, not something broken', () => {
+  for (const b of ['<a href="#">Get an estimate</a>', '<a href="tel:">Call us</a>', '<a href="mailto:">Email us</a>', '<a href="/">Book an appointment</a>']) assert.match(ids(b + '<script src="/app.js"></script>').join(), /^unsure:[a-z-]+$/)
+})
 test('reads messy HTML', () => {
   const p = readPage(`<TITLE>A &amp; B</TITLE><A HREF='/x?a=1&amp;b=2' class=big>Call <b>now</b></A><p>one<p>two<img src=a.png alt="x>y"><script>if (a<b) "</p>"</script><svg><title>icon</title></svg>`)
   assert.equal(p.title, 'A & B')

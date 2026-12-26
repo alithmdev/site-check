@@ -145,6 +145,9 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
   const tools = page.tool || page.frames.some(f => f && !/youtube|vimeo|google\.[a-z.]+\/maps|googletagmanager|facebook\.com\/plugins/i.test(f))
   const asks = real.length ? 'yes' : tools || thin ? 'maybe' : 'no', frontAsks = onHome ? asks : homeAsks
 
+  // A script can give any link a job after the page loads. So on a page with scripts, an empty link is something to tap, not something broken.
+  const nowhere = (id, title, detail) => page.scripts ? add('unsure', id, 'Tap this one yourself', `${detail} A script may still make it work. Tap it once on a phone.`) : add('broken', id, title, detail)
+
   // 1. The phone
   if (page.viewport === null) add('broken', 'phone-size', 'The page is not set up for phones', 'It has no phone setting, so a phone shrinks the desktop page and the text gets tiny.')
   else if (/width\s*=\s*\d+/i.test(page.viewport)) add('fix', 'phone-size', 'The page has one fixed width', `It is set to “${clip(page.viewport)}”, so a phone may shrink it or cut it off.`)
@@ -156,7 +159,7 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
   for (const l of tel) {
     const dials = digits(decodeURIComponent0(l.href).replace(/^\s*tel:/i, '').split(/[,;]|ext|x/i)[0])
     const says = (l.text.match(PHONE) || []).map(digits)
-    if (!dials) add('broken', 'call-empty', 'A call button has no number behind it', `Tapping ${named(l)} dials nothing.`)
+    if (!dials) nowhere('call-empty', 'A call button has no number behind it', `${named(l)} has no phone number behind it.`)
     else if (says.length === 1 && says[0] !== dials) add('broken', 'call-wrong', 'The number shown is not the number it dials', `The page shows ${pretty(says[0])}, but tapping it dials ${pretty(dials)}.`)
   }
   if (!thin && shown.size && !dialled.size) add('fix', 'call-plain', 'The phone number may not be tappable', `${pretty([...shown][0])} is plain text here. Some phones turn it into a link by themselves, some don’t.`)
@@ -166,11 +169,11 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
     if (l.href === undefined || l.attrs.role === 'button' || l.attrs['aria-haspopup'] || l.attrs['aria-expanded'] !== undefined || l.attrs['data-toggle'] || l.attrs['data-bs-toggle']) continue
     const href = l.href.trim(), wants = ASK.test(l.text) || (l.text.match(PHONE) || []).length > 0
     if (!wants || l.text.length > 90) continue
-    if (/^mailto:\s*$/i.test(href)) { add('broken', 'mail-empty', 'An email link has no address behind it', `Tapping ${named(l)} opens an empty message.`); continue }
+    if (/^mailto:\s*$/i.test(href)) { nowhere('mail-empty', 'An email link has no address behind it', `${named(l)} opens an empty message.`); continue }
     const scripted = l.attrs.onclick !== undefined || /^javascript:/i.test(href) || Object.keys(l.attrs).some(k => /^(@click|x-on|ng-|data-(popup|modal|target|elementor|open|fancybox|remodal|action|widget))/.test(k)) || /popup|modal|lightbox|trigger|js-|open/i.test(l.attrs.class || '')
     if (href === '' || href === '#') {
-      if (scripted) add('unsure', 'button-script', 'A button that a script has to open', `${named(l)} has no page behind it. Tap it once on a phone to see that something opens.`)
-      else add('broken', 'button-nowhere', 'A button goes nowhere', `${named(l)} has no address behind it. Tapping it just jumps to the top or loads the same page again.`)
+      if (scripted) add('unsure', 'button-script', 'Tap this one yourself', `${named(l)} needs a script to open something. Tap it once on a phone.`)
+      else nowhere('button-nowhere', 'A button goes nowhere', `${named(l)} has no address behind it.`)
       continue
     }
     if (/^(tel|mailto|sms|javascript|#)/i.test(href)) continue
@@ -178,8 +181,8 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
     if (!goes || !/^https?:$/.test(goes.protocol)) continue
     const toHome = sameSite(goes, homeUrl) && bare(goes) === bare(homeUrl) && !goes.hash && !goes.search
     if (toHome && !/\bhome\b/i.test(l.text) && /\b(quote|estimate|appointment|book|schedule|request|contact)\b/i.test(l.text)) {
-      if (frontAsks === 'maybe') add('unsure', 'button-home', 'A button leads to the front page', `Tap ${named(l)} once on a phone. The front page should show a form or a calendar.`)
-      else if (frontAsks === 'no') add('broken', 'button-home', 'A button only leads to the home page', `${named(l)} should open a way to ask, but it goes to the front page.`)
+      if (frontAsks === 'maybe') add('unsure', 'button-home', 'Tap this one yourself', `Tap ${named(l)} once on a phone. It leads to the front page, which should then show a form or a calendar.`)
+      else if (frontAsks === 'no') nowhere('button-home', 'A button only leads to the home page', `${named(l)} should open a way to ask, but it goes to the front page.`)
     }
   }
 
