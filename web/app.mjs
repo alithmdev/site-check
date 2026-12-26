@@ -6,7 +6,7 @@ function show(r) {
   const out = $('out'), n = l => r.results.filter(f => f.level === l).length
   out.replaceChildren()
   const broken = n('broken'), fix = n('fix'), look = n('unsure'), more = [fix && `${fix} worth fixing`, look && `${look} to look at yourself`].filter(Boolean).join(', ')
-  out.append(el('p', r.state !== 'checked' ? 'It could not be checked properly' : (broken ? `${broken} ${broken === 1 ? 'thing is' : 'things are'} broken` : 'Nothing broken found') + (more && `, ${more}`), 'sum'))
+  out.append(el('p', r.state !== 'checked' ? 'It could not be checked properly' : (broken ? `${broken} ${broken === 1 ? 'thing is' : 'things are'} broken` : `Nothing broken found on the ${r.opened.length === 1 ? 'page' : `${r.opened.length} pages`} it opened`) + (more && `, ${more}`), 'sum'))
   for (const f of r.results) {
     const box = el('div', '', 'hit'), [word, colour] = LEVEL[f.level]
     box.append(el('span', word, `mark ${colour}`), el('h3', f.title), el('p', f.detail))

@@ -26,7 +26,7 @@ try {
     console.log(`\n${r.address}\n${r.opened.length} ${r.opened.length === 1 ? 'page' : 'pages'} opened`)
     const say = { broken: 'BROKEN ', fix: 'fix    ', unsure: 'look   ' }
     for (const f of r.results) console.log(`  ${say[f.level]} ${f.title}\n          ${f.detail}\n          ${f.pages.join('\n          ')}`)
-    if (!r.results.length) console.log('  Nothing broken found. Still open it on your own phone once and tap every button.')
+    if (!r.results.length) console.log('  Nothing broken found on the pages it opened. Still open it on your own phone once and tap every button.')
     if (r.notOpened.length && r.opened.length) console.log(`  Could not look at: ${r.notOpened.map(p => `${p.page} (${p.why})`).join(', ')}`)
   }
   if (v.json) console.log(JSON.stringify(all.length === 1 ? all[0] : all, null, 2))
