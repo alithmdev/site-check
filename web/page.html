@@ -2,51 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site Check: what is broken on your website? | Alithm</title>
-<meta name="description" content="Type in a small business website. It opens the pages a customer would and says in plain words what is broken.">
-<meta name="theme-color" content="#0a0a0b">
-<meta property="og:title" content="Site Check: what is broken on your website?">
-<meta property="og:description" content="Type in a small business website. It opens the pages a customer would and says in plain words what is broken.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free website checker: broken buttons, links and forms</title>
+<meta name="description" content="Type in your website. It opens the pages a customer would and tells you which buttons, links, phone numbers and forms don’t work. Free, no account.">
+<link rel="canonical" href="https://alithm.dev/site-check">
+<meta name="robots" content="max-image-preview:large">
+<meta name="theme-color" content="#2c54e8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta property="og:title" content="Free website checker: broken buttons, links and forms">
+<meta property="og:description" content="Type in your website. It opens the pages a customer would and tells you which buttons, links, phone numbers and forms don’t work. Free, no account.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://alithm.dev/site-check">
 <meta property="og:site_name" content="Alithm">
-<meta property="og:image" content="https://alithm.dev/pictures/site-check.png">
+<meta property="og:image" content="https://alithm.dev/look/site-check-link.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The website of a made-up bike shop. Its main button has fallen out and lies on the floor in red pieces.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://alithm.dev/site-check">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Cpath d='M18 46 32 16l14 30M24 36h16' stroke='%23e8e8ea' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/look/bric.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232747ff'/%3E%3Cpath d='M17 47 32 17l15 30M23.500 37h17' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='51' cy='16' r='5' fill='%23ffb300'/%3E%3C/svg%3E">
 <style>/*styles*/</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://alithm.dev/#alithm","name":"Alithm","url":"https://alithm.dev/","email":"ali@alithm.dev","sameAs":["https://github.com/alithmdev"]},{"@type":"WebApplication","@id":"https://alithm.dev/site-check#app","name":"Site Check","url":"https://alithm.dev/site-check","description":"Type in your website. It opens the pages a customer would and tells you which buttons, links, phone numbers and forms don’t work. Free, no account.","applicationCategory":"BusinessApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://alithm.dev/look/site-check-link.jpg","publisher":{"@id":"https://alithm.dev/#alithm"},"sameAs":"https://github.com/alithmdev/site-check"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Alithm","item":"https://alithm.dev/"},{"@type":"ListItem","position":2,"name":"Site Check","item":"https://alithm.dev/site-check"}]}]}</script>
 </head>
 <body>
-<header><div class="wrap">
-<a class="logo" href="https://alithm.dev/" aria-label="Alithm home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16161a"/><path d="M18 46 32 16l14 30M24 36h16" stroke="#e8e8ea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Alithm</a>
-<a href="https://github.com/alithmdev/site-check" rel="noopener">Code on GitHub</a>
-</div></header>
-<main><div class="wrap">
-<h1>What is broken on your website?</h1>
-<p class="lead">Type in the address. It opens the front page and up to five pages where customers ask for something, then tells you in plain words what doesn’t work.</p>
-<form id="ask" novalidate>
-<label for="address">Website address</label>
-<input id="address" name="address" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="300">
-<div class="row"><button class="main" id="go" type="submit">Check it</button><span class="quiet">Takes up to 30 seconds. No account.</span></div>
-</form>
-<div id="out" aria-live="polite"></div>
-<h2>What it looks for</h2>
-<ul>
-<li>“Get a quote” and “Book now” buttons that go nowhere, or only back to the front page. If a script could still make one work, it asks you to tap it</li>
-<li>A phone number that can’t be tapped, or that dials a different number than the one shown</li>
-<li>Forms that are missing, or that send the answers without protection</li>
-<li>Raw code, sample emails and sample addresses left over from the website builder</li>
-<li>Pages that aren’t set up for phones, menu links that lead to an error, and an unsafe address</li>
-</ul>
-<h2>What it can’t see</h2>
-<p>It reads the page, it doesn’t look at it like a person. Buttons and forms that a script draws later can hide from it. It says so when that happens. It can’t tell if your form really reaches you, so send yourself one from your own phone.</p>
-<h2>What happens to the address</h2>
-<p>Our server opens the public pages for you and sends back the answer. It doesn’t save the address or the result. It never fills in or sends a form.</p>
-</div></main>
-<footer><div class="wrap"><span>Free and open source, by Alithm.</span><a href="https://alithm.dev/#products">More tools</a><a href="https://github.com/alithmdev/site-check/issues" rel="noopener">Report a mistake</a><a href="mailto:ali@alithm.dev?subject=site-check">Email us</a><a href="https://alithm.dev/privacy">Privacy</a></div></footer>
+<div class="top">
+<picture class="scene"><source media="(max-aspect-ratio:1/1),(max-width:820px)" srcset="/look/site-check-phone.webp" width="780" height="880"><img src="/look/site-check.webp" width="1600" height="900" alt="The website of a made-up bike shop. Its main button has fallen out and lies on the floor in red pieces." fetchpriority="high"></picture>
+<header><a href="https://alithm.dev/" aria-label="Alithm, first page"><svg viewBox="-3 -34 130 38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M0 0L14-30L28 0M6-10H22M35.4-31V0M45-20V0M57.2-27.5V-5.6C57.2-1.8 59.1 0 62.6 0M52.8-20H63.2M71.4-31V0M71.4-12.4C71.4-17 74.3-20 78.4-20C82.5-20 85.4-17 85.4-12.4V0M95.4 0V-12.4C95.4-17 98.3-20 102.4-20C106.5-20 109.4-17 109.4-12.4V0M109.4-12.4C109.4-17 112.3-20 116.4-20C120.5-20 123.4-17 123.4-12.4V0"/><path class="dot" d="M45-29.6h.01" stroke="#ffb300" stroke-width="6.4"/></svg></a><a href="https://alithm.dev/#site-check">See it in 3D</a><a href="https://github.com/alithmdev/site-check" rel="noopener">Code</a></header>
+<main class="in"><h1>What is broken on your website?</h1>
+<p class="lead">Type in the address. It opens the front page and up to five pages where customers ask for something, then tells you what doesn’t work.</p>
+<form id="ask" class="tray" novalidate><label class="well" for="address"><span>Your website</span><input id="address" name="address" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="300"></label><button class="main" id="go" type="submit">Check it</button></form>
+<div class="panel" id="out" aria-live="polite"></div><p class="quiet">Takes up to 30 seconds. No account.</p></main>
+</div>
+<div class="read">
+<section><h2>What it looks for</h2><div><ul><li>“Get a quote” and “Book now” buttons that go nowhere, or only back to the front page. If a script could still make one work, it asks you to tap it</li><li>A phone number that can’t be tapped, or that dials a different number than the one shown</li><li>Forms that are missing, or that send the answers without protection</li><li>Raw code, sample emails and sample addresses left over from the website builder</li><li>Pages that aren’t set up for phones, menu links that lead to an error, and an unsafe address</li></ul></div></section>
+<section><h2>Why not a normal website audit?</h2><div><p>Most free audits give you a score and a long list for programmers. A score doesn’t tell you that your booking button is dead. This one walks the way to your phone number and your form, and writes down where a customer would get stuck.</p></div></section>
+<section><h2>How often should you check?</h2><div><p>After every change to the site, and once a month. Buttons break quietly: a page gets renamed, a booking service changes its address, a plugin updates. Nobody calls to tell you. They call somebody else.</p></div></section>
+<section><h2>What it can’t see</h2><div><p>It reads the page, it doesn’t look at it like a person. Buttons and forms that a script draws later can hide from it. It says so when that happens. It can’t tell if your form really reaches you, so send yourself one from your own phone.</p></div></section>
+<section><h2>What happens to the address</h2><div><p>Our server opens the public pages for you and sends back the answer. It doesn’t save the address or the result. It never fills in or sends a form.</p></div></section>
+</div>
+<nav class="more" aria-label="More free apps"><h2>Five more, just as free</h2><ul><li><a href="https://alithm.dev/scam-check"><svg viewBox="0 0 11 11" stroke-width=".94" stroke-linecap="round" fill="none" aria-hidden="true"><path stroke="#2747ff" d="M1.5 1.5h0M2.5 1.5h0M3.5 1.5h0M4.5 1.5h0M5.5 1.5h0M6.5 1.5h0M7.5 1.5h0M8.5 1.5h0M9.5 1.5h0M0.5 2.5h0M10.5 2.5h0M0.5 3.5h0M10.5 3.5h0M0.5 4.5h0M10.5 4.5h0M0.5 5.5h0M10.5 5.5h0M0.5 6.5h0M10.5 6.5h0M1.5 7.5h0M2.5 7.5h0M3.5 7.5h0M4.5 7.5h0M5.5 7.5h0M6.5 7.5h0M7.5 7.5h0M8.5 7.5h0M9.5 7.5h0M2.5 8.5h0M3.5 8.5h0M2.5 9.5h0"/><path stroke="#b9c5ff" d="M2.5 3.5h0M3.5 3.5h0M4.5 3.5h0M5.5 3.5h0M6.5 3.5h0M7.5 3.5h0M8.5 3.5h0"/><path stroke="#ff4a2b" d="M2.5 5.5h0M3.5 5.5h0M4.5 5.5h0M5.5 5.5h0M6.5 5.5h0M7.5 5.5h0M8.5 5.5h0"/></svg><b>Scam Check</b>Is this text a scam?</a></li><li><a href="https://alithm.dev/small-photo"><svg viewBox="0 0 11 11" stroke-width=".94" stroke-linecap="round" fill="none" aria-hidden="true"><path stroke="#2747ff" d="M0.5 1.5h0M1.5 1.5h0M2.5 1.5h0M3.5 1.5h0M4.5 1.5h0M5.5 1.5h0M6.5 1.5h0M7.5 1.5h0M8.5 1.5h0M9.5 1.5h0M10.5 1.5h0M0.5 2.5h0M10.5 2.5h0M0.5 3.5h0M10.5 3.5h0M0.5 4.5h0M10.5 4.5h0M0.5 5.5h0M3.5 5.5h0M10.5 5.5h0M0.5 6.5h0M2.5 6.5h0M3.5 6.5h0M4.5 6.5h0M7.5 6.5h0M10.5 6.5h0M0.5 7.5h0M1.5 7.5h0M2.5 7.5h0M3.5 7.5h0M4.5 7.5h0M5.5 7.5h0M6.5 7.5h0M7.5 7.5h0M8.5 7.5h0M10.5 7.5h0M0.5 8.5h0M1.5 8.5h0M2.5 8.5h0M3.5 8.5h0M4.5 8.5h0M5.5 8.5h0M6.5 8.5h0M7.5 8.5h0M8.5 8.5h0M9.5 8.5h0M10.5 8.5h0M0.5 9.5h0M1.5 9.5h0M2.5 9.5h0M3.5 9.5h0M4.5 9.5h0M5.5 9.5h0M6.5 9.5h0M7.5 9.5h0M8.5 9.5h0M9.5 9.5h0M10.5 9.5h0"/><path stroke="#ffb300" d="M7.5 3.5h0M8.5 3.5h0M7.5 4.5h0M8.5 4.5h0"/></svg><b>Small Photo</b>Make a photo fit</a></li><li><a href="https://alithm.dev/cancel-by"><svg viewBox="0 0 11 11" stroke-width=".94" stroke-linecap="round" fill="none" aria-hidden="true"><path stroke="#2747ff" d="M2.5 1.5h0M8.5 1.5h0M0.5 2.5h0M1.5 2.5h0M2.5 2.5h0M3.5 2.5h0M4.5 2.5h0M5.5 2.5h0M6.5 2.5h0M7.5 2.5h0M8.5 2.5h0M9.5 2.5h0M10.5 2.5h0M0.5 3.5h0M1.5 3.5h0M2.5 3.5h0M3.5 3.5h0M4.5 3.5h0M5.5 3.5h0M6.5 3.5h0M7.5 3.5h0M8.5 3.5h0M9.5 3.5h0M10.5 3.5h0"/><path stroke="#b9c5ff" d="M0.5 5.5h0M1.5 5.5h0M3.5 5.5h0M4.5 5.5h0M6.5 5.5h0M7.5 5.5h0M9.5 5.5h0M10.5 5.5h0M0.5 6.5h0M1.5 6.5h0M3.5 6.5h0M4.5 6.5h0M6.5 6.5h0M7.5 6.5h0M9.5 6.5h0M10.5 6.5h0M0.5 8.5h0M1.5 8.5h0M9.5 8.5h0M10.5 8.5h0M0.5 9.5h0M1.5 9.5h0M9.5 9.5h0M10.5 9.5h0"/><path stroke="#ffb300" d="M3.5 8.5h0M4.5 8.5h0M3.5 9.5h0M4.5 9.5h0"/><path stroke="#ff4a2b" d="M6.5 8.5h0M7.5 8.5h0M6.5 9.5h0M7.5 9.5h0"/></svg><b>Cancel By</b>The last safe day</a></li><li><a href="https://alithm.dev/forever-qr"><svg viewBox="0 0 11 11" stroke-width=".94" stroke-linecap="round" fill="none" aria-hidden="true"><path stroke="#2747ff" d="M0.5 0.5h0M1.5 0.5h0M2.5 0.5h0M3.5 0.5h0M5.5 0.5h0M7.5 0.5h0M8.5 0.5h0M9.5 0.5h0M10.5 0.5h0M0.5 1.5h0M3.5 1.5h0M5.5 1.5h0M6.5 1.5h0M7.5 1.5h0M10.5 1.5h0M0.5 2.5h0M3.5 2.5h0M7.5 2.5h0M10.5 2.5h0M0.5 3.5h0M1.5 3.5h0M2.5 3.5h0M3.5 3.5h0M5.5 3.5h0M7.5 3.5h0M8.5 3.5h0M9.5 3.5h0M10.5 3.5h0M4.5 4.5h0M5.5 4.5h0M0.5 5.5h0M2.5 5.5h0M3.5 5.5h0M7.5 5.5h0M9.5 5.5h0M10.5 5.5h0M5.5 6.5h0M6.5 6.5h0M9.5 6.5h0M0.5 7.5h0M1.5 7.5h0M2.5 7.5h0M3.5 7.5h0M5.5 7.5h0M7.5 7.5h0M8.5 7.5h0M10.5 7.5h0M0.5 8.5h0M3.5 8.5h0M6.5 8.5h0M8.5 8.5h0M0.5 9.5h0M3.5 9.5h0M5.5 9.5h0M6.5 9.5h0M9.5 9.5h0M10.5 9.5h0M0.5 10.5h0M1.5 10.5h0M2.5 10.5h0M3.5 10.5h0M5.5 10.5h0M7.5 10.5h0M8.5 10.5h0M10.5 10.5h0"/><path stroke="#ffb300" d="M6.5 5.5h0"/></svg><b>Forever QR</b>It never expires</a></li><li><a href="https://alithm.dev/fake-green"><svg viewBox="0 0 11 11" stroke-width=".94" stroke-linecap="round" fill="none" aria-hidden="true"><path stroke="#19c37d" d="M0.5 0.5h0M1.5 0.5h0M2.5 0.5h0M4.5 0.5h0M5.5 0.5h0M6.5 0.5h0M8.5 0.5h0M9.5 0.5h0M10.5 0.5h0M0.5 1.5h0M1.5 1.5h0M2.5 1.5h0M4.5 1.5h0M5.5 1.5h0M6.5 1.5h0M8.5 1.5h0M9.5 1.5h0M10.5 1.5h0M0.5 2.5h0M1.5 2.5h0M2.5 2.5h0M4.5 2.5h0M5.5 2.5h0M6.5 2.5h0M8.5 2.5h0M9.5 2.5h0M10.5 2.5h0M0.5 4.5h0M1.5 4.5h0M2.5 4.5h0M8.5 4.5h0M9.5 4.5h0M10.5 4.5h0M0.5 5.5h0M1.5 5.5h0M2.5 5.5h0M8.5 5.5h0M9.5 5.5h0M10.5 5.5h0M0.5 6.5h0M1.5 6.5h0M2.5 6.5h0M8.5 6.5h0M9.5 6.5h0M10.5 6.5h0M0.5 8.5h0M1.5 8.5h0M2.5 8.5h0M4.5 8.5h0M5.5 8.5h0M6.5 8.5h0M8.5 8.5h0M9.5 8.5h0M10.5 8.5h0M0.5 9.5h0M1.5 9.5h0M2.5 9.5h0M4.5 9.5h0M5.5 9.5h0M6.5 9.5h0M8.5 9.5h0M9.5 9.5h0M10.5 9.5h0M0.5 10.5h0M1.5 10.5h0M2.5 10.5h0M4.5 10.5h0M5.5 10.5h0M6.5 10.5h0M8.5 10.5h0M9.5 10.5h0M10.5 10.5h0"/><path stroke="#ff4a2b" d="M4.5 4.5h0M5.5 4.5h0M6.5 4.5h0M4.5 5.5h0M5.5 5.5h0M6.5 5.5h0M4.5 6.5h0M5.5 6.5h0M6.5 6.5h0"/></svg><b>Fake Green</b>Did your AI cheat?</a></li></ul></nav>
+<footer><div><a href="https://github.com/alithmdev/site-check/issues" rel="noopener">Report a mistake</a><a href="mailto:ali@alithm.dev?subject=site-check">Email us</a><a href="https://github.com/alithmdev/ideas" rel="noopener">Vote on the next app</a><a href="https://alithm.dev/privacy">Privacy</a></div><p>Free and open source, by Alithm. Alithm is a brand of AI Dynasty Capital, a sole proprietorship in Fort Worth, Texas.</p></footer>
 <script type="module">/*code*/</script>
 </body>
 </html>
