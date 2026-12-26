@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Check: what is broken on your website? | Alithm</title>
+<meta name="description" content="Type in a small business website. It opens the pages a customer would and says in plain words what is broken.">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="Site Check: what is broken on your website?">
+<meta property="og:description" content="Type in a small business website. It opens the pages a customer would and says in plain words what is broken.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alithm.dev/site-check">
+<link rel="canonical" href="https://alithm.dev/site-check">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0b'/%3E%3Cpath d='M18 46 32 16l14 30M24 36h16' stroke='%23e8e8ea' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>/*styles*/</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="https://alithm.dev/" aria-label="Alithm home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#16161a"/><path d="M18 46 32 16l14 30M24 36h16" stroke="#e8e8ea" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Alithm</a>
+<a href="https://github.com/alithmdev/site-check" rel="noopener">Code on GitHub</a>
+</div></header>
+<main><div class="wrap">
+<h1>What is broken on your website?</h1>
+<p class="lead">Type in the address. It opens the front page and up to five pages where customers ask for something, then tells you in plain words what doesn’t work.</p>
+<form id="ask" novalidate>
+<label for="address">Website address</label>
+<input id="address" name="address" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="300">
+<div class="row"><button class="main" id="go" type="submit">Check it</button><span class="quiet">Takes up to 30 seconds. No account.</span></div>
+</form>
+<div id="out" aria-live="polite"></div>
+<h2>What it looks for</h2>
+<ul>
+<li>“Get a quote” and “Book now” buttons that go nowhere, or only back to the front page</li>
+<li>A phone number that can’t be tapped, or that dials a different number than the one shown</li>
+<li>Forms that are missing, or that send the answers without protection</li>
+<li>Raw code, sample emails and sample addresses left over from the website builder</li>
+<li>Pages that aren’t set up for phones, menu links that lead to an error, and an unsafe address</li>
+</ul>
+<h2>What it can’t see</h2>
+<p>It reads the page, it doesn’t look at it like a person. Buttons and forms that a script draws later can hide from it. It says so when that happens. It can’t tell if your form really reaches you, so send yourself one from your own phone.</p>
+<h2>What happens to the address</h2>
+<p>Our server opens the public pages for you and sends back the answer. It doesn’t save the address or the result. It never fills in or sends a form.</p>
+</div></main>
+<footer><div class="wrap"><span>Free and open source, MIT.</span><a href="https://alithm.dev/#products">More tools</a><a href="https://github.com/alithmdev/site-check/issues" rel="noopener">Report a mistake</a></div></footer>
+<script type="module">/*code*/</script>
+</body>
+</html>
