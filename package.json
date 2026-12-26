@@ -1,0 +1,43 @@
+{
+  "name": "site-check",
+  "version": "0.1.0",
+  "description": "What is broken on a small business website, in plain words: dead quote buttons, wrong phone numbers, missing forms.",
+  "license": "MIT",
+  "author": "Ali Ibrahim (https://alithm.dev)",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "site-check": "bin/site-check.mjs"
+  },
+  "exports": "./src/check.mjs",
+  "files": [
+    "src",
+    "index.html",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "bin",
+    "server.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "start": "node server.mjs"
+  },
+  "keywords": [
+    "website-checker",
+    "small-business",
+    "audit",
+    "broken-links",
+    "contact-form",
+    "web"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alithmdev/site-check.git"
+  },
+  "homepage": "https://alithm.dev/site-check"
+}
