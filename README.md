@@ -4,7 +4,7 @@
 
 Type in a small business website. It opens the front page and up to five pages where customers ask for something, then says in plain words what doesn’t work.
 
-<img src="docs/phone.png" width="300" alt="Site Check on a phone, listing what is broken on a website">
+<img src="docs/phone.png" width="300" alt="Site Check on a phone, after opening six pages of a website and finding nothing broken">
 
 ## Why
 
