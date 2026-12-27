@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkPage, pagesToOpen, readPage } from '../src/core.mjs'
+import { checkPage, decode, pagesToOpen, readPage } from '../src/core.mjs'
 
 const HOME = 'https://shop.example/'
 const wrap = (body, head = '<meta name="viewport" content="width=device-width"><title>Smith Auto, Fort Worth</title>') => `<!doctype html><html><head>${head}</head><body>${body}<p>${'We fix cars and trucks. '.repeat(12)}</p></body></html>`
@@ -81,4 +81,24 @@ test('one link ends where the next one starts', () => assert.deepEqual(readPage(
 test('opens contact and quote pages first, and stays on the site', () => {
   const p = readPage('<a href="/about">About</a><a href="/blog/1">News</a><a href="/contact-us#map">Contact</a><a href="/quote.html">Free estimate</a><a href="https://other.example/contact">Contact</a><a href="/menu.pdf">Contact</a><a href="/">Contact</a>')
   assert.deepEqual(pagesToOpen(p, HOME, 3).map(x => x.href), [HOME + 'contact-us', HOME + 'quote.html', HOME + 'about'])
+})
+const phonePage = body => checkPage(`<title>Ana’s Bakery, Austin</title><meta name="viewport" content="width=device-width">${body}`, 'https://example.com/').results
+test('phone numbers with special dashes and spaces are numbers too', () => {
+  for (const shown of ['512\u2011867\u20115309', '512\u2013867\u20135309', '(512)\u00a0867\u20115309', '512&ndash;867&ndash;5309', '512&#8209;867&#8209;5309'])
+    assert.ok(phonePage(`<a href="tel:5128675308">${shown}</a>`).some(r => r.id === 'call-wrong'), shown)
+  assert.ok(!phonePage('<a href="tel:+15128675309">512\u2011867\u20115309</a>').some(r => r.level === 'broken'))
+})
+test('a text button is checked like a call button', () => {
+  assert.ok(phonePage('<a href="sms:5128675308">Text 512-867-5309</a>').some(r => r.id === 'text-wrong'))
+  assert.ok(phonePage('<a href="sms:">Text us</a>').some(r => r.id === 'text-empty'))
+  for (const href of ['sms:+15128675309', 'sms:5128675309?body=Hi%20there', 'sms:5128675309&body=Hi', 'sms://5128675309;body=x']) assert.ok(!phonePage(`<a href="${href}">Text 512-867-5309</a>`).some(r => r.id.startsWith('text')), href)
+  assert.ok(phonePage('<a href="sms:5128675309">Text us</a> Call 512-867-5309').some(r => r.id === 'call-plain'))
+})
+test('an email link that writes to somebody else', () => {
+  assert.ok(phonePage('<a href="mailto:old@template.net">ana@bakery.net</a>').some(r => r.id === 'mail-other'))
+  for (const link of ['<a href="mailto:ANA@bakery.net?subject=Cake">ana@bakery.net</a>', '<a href="mailto:ana@bakery.net,bo@bakery.net">ana@bakery.net</a>', '<a href="mailto:ana@bakery.net">Email us</a>', '<a href="mailto:%61na@bakery.net">ana@bakery.net</a>']) assert.ok(!phonePage(link).some(r => r.id === 'mail-other'), link)
+})
+test('words with HTML signs in them read like on the page', () => {
+  assert.equal(decode('Let&rsquo;s talk &ndash; caf&eacute; &hellip; &trade;'), 'Let’s talk – café … ™')
+  assert.ok(phonePage('<p>I&rsquo;m a paragraph. Click here to add your own text.</p>').some(r => r.id === 'sample-text'))
 })

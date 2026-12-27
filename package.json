@@ -1,6 +1,6 @@
 {
   "name": "site-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "What is broken on a small business website, in plain words: dead quote buttons, wrong phone numbers, missing forms.",
   "license": "MIT",
   "author": "Ali Ibrahim (https://alithm.dev)",

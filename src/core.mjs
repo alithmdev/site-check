@@ -3,9 +3,9 @@
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
 const HIDDEN = new Set(['script', 'style', 'template', 'noscript', 'svg'])
-const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©' }
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', copy: '©', reg: '®', trade: '™', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…', bull: '•', middot: '·', eacute: 'é', aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', uuml: 'ü', ouml: 'ö', auml: 'ä', ccedil: 'ç', shy: '', zwnj: '' }
 
-export const decode = (s = '') => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, code) => {
+export const decode = (s = '') => !s.includes('&') ? s : s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, code) => {
   if (code[0] !== '#') return NAMED[code.toLowerCase()] ?? all
   const n = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : Number(code.slice(1))
   return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ''
@@ -60,6 +60,8 @@ export function readPage(html) {
       if (/^(p|div|li|h\d|td|tr|section|header|footer|ul|address)$/.test(tag)) text.push('\n')
       continue
     }
+    // Enough links to judge a page. The rest is only words.
+    if ((tag === 'a' || tag === 'button') && page.links.length + page.buttons.length >= 3000) { const at = open.findIndex(o => o.tag === tag); if (at >= 0) open.splice(at, 1); continue }
     const a = attributes(m[3])
     if (HIDDEN.has(tag)) {
       if (tag === 'script') { page.scripts++; if (FORM_TOOL.test(a.src || '')) page.tool = true }
@@ -87,7 +89,7 @@ export function readPage(html) {
       if (form && !/^(hidden|submit|button|image|reset)$/.test(type)) form.fields.push({ type, name: `${a.name || ''} ${a.placeholder || ''} ${a.id || ''}` })
     }
     else if (/^(div|section|span)$/.test(tag) && !page.tool) page.tool = Object.entries(a).some(([k, v]) => /^(id|class|data-)/.test(k) && /form|calendly|booking|schedul|appointment/i.test(v))
-    if ((tag === 'a' || tag === 'button') && page.links.length + page.buttons.length < 3000) {
+    if (tag === 'a' || tag === 'button') {
       const before = open.findIndex(o => o.tag === tag)
       if (before >= 0) open.splice(before, 1)
       const item = { tag, href: a.href, attrs: a, words: [], inForm: !!form }
@@ -103,7 +105,8 @@ export function readPage(html) {
 }
 
 // US and Canadian numbers only. Anything longer than ten digits must start with the country code 1.
-const PHONE = /(?<![\d.\-/#=])(?:\+?1[\s.\-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.\-])\d{3}[\s.\-]\d{4}(?![\d\-])/g
+const PHONE = /(?<![\d.\-/#=])(?:\+?1[\s.\-‐‑–]?)?(?:\(\d{3}\)\s?|\d{3}[\s.\-‐‑–])\d{3}[\s.\-‐‑–]\d{4}(?![\d\-])/g
+const MAIL = /\b[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}\b/
 export const digits = s => { const d = String(s).replace(/\D/g, ''); return d.length === 11 && d[0] === '1' ? d.slice(1) : d }
 const pretty = d => d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d
 
@@ -113,7 +116,7 @@ const SAMPLE_WORDS = [
   [/lorem ipsum/i, 'filler text (“lorem ipsum”)'],
   [/1274 Alhambra/i, 'the website builder’s sample address'],
   [/500 Terry (?:A\.? )?Francois/i, 'the website builder’s sample address'],
-  [/\b(?:your (?:business|company) name(?: here)?|add your text here|click here to edit|i'm a paragraph|this is a sample page)\b/i, 'template text nobody replaced'],
+  [/\b(?:your (?:business|company) name(?: here)?|add your text here|click here to edit|i['’]m a paragraph|this is a sample page)\b/i, 'template text nobody replaced'],
 ]
 const SHORTCODE = /\[(?:contact-form(?:-7)?|si-contact-form|gravityform|wpforms|ninja_form|formidable|caldera_form|fluentform|metform|rev_slider|vc_row|et_pb_section|elementor-template)\b[^[\]]{0,300}\]/i
 // A page that says there is a form, without the odd "form of payment".
@@ -162,7 +165,17 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
     if (!dials) nowhere('call-empty', 'A call button has no number behind it', `${named(l)} has no phone number behind it.`)
     else if (says.length === 1 && says[0] !== dials) add('broken', 'call-wrong', 'The number shown is not the number it dials', `The page shows ${pretty(says[0])}, but tapping it dials ${pretty(dials)}.`)
   }
+  for (const l of page.links.filter(l => /^\s*sms:/i.test(l.href || ''))) {
+    const to = digits(decodeURIComponent0(l.href).replace(/^\s*sms:/i, '').split(/[?&,;]/)[0]), says = (l.text.match(PHONE) || []).map(digits)
+    if (!to) nowhere('text-empty', 'A text button has no number behind it', `${named(l)} has no phone number behind it.`)
+    else if (says.length === 1 && says[0] !== to) add('broken', 'text-wrong', 'The number shown is not the number it texts', `The page shows ${pretty(says[0])}, but tapping it writes to ${pretty(to)}.`)
+  }
   if (!thin && shown.size && !dialled.size) add('fix', 'call-plain', 'The phone number may not be tappable', `${pretty([...shown][0])} is plain text here. Some phones turn it into a link by themselves, some don’t.`)
+
+  for (const l of page.links.filter(l => /^\s*mailto:/i.test(l.href || ''))) {
+    const says = l.text.match(MAIL)?.[0], to = decodeURIComponent0(l.href).replace(/^\s*mailto:/i, '').split('?')[0].trim()
+    if (says && to && !to.toLowerCase().includes(says.toLowerCase())) add('fix', 'mail-other', 'An email link writes to another address', `The page shows ${clip(says)}, but tapping it writes to ${clip(to)}. Check that both are yours.`)
+  }
 
   // 3. Buttons and links that go nowhere
   for (const l of page.links) {
@@ -195,14 +208,14 @@ export function checkPage(html, address, home = address, homeAsks = 'no') {
   }
   if (!page.forms.length && !tools && !thin && PROMISES_FORM.test(page.text)) add('broken', 'form-missing', 'The page talks about a form that isn’t there', `It says “${clip(page.text.match(PROMISES_FORM)[0])}”, and there is no form on the page.`)
 
-  const plainMail = page.text.match(/\b[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}\b/)
+  const plainMail = page.text.includes('@') && page.text.match(MAIL)
   if (plainMail && !page.forms.some(isContactForm) && !tools && !page.links.some(l => /^mailto:/i.test(l.href || ''))) add('fix', 'mail-plain', 'The email address can’t be tapped', `${plainMail[0]} is plain text, and the page has no form. People have to copy it by hand.`)
 
   // 5. Leftovers
   const code = page.text.match(SHORTCODE)
   if (code) add('broken', 'raw-code', 'Raw code shows where a form or block should be', `Visitors see ${clip(code[0], 60)}. The plug-in behind it is off or gone.`)
   const mails = [page.text, ...page.links.map(l => /^mailto:/i.test(l.href || '') ? decodeURIComponent0(l.href) : '')].join('\n')
-  const sample = mails.match(SAMPLE_EMAIL)
+  const sample = mails.includes('@') && mails.match(SAMPLE_EMAIL)
   if (sample) add('broken', 'sample-email', 'A sample email address was never replaced', `The page still uses ${sample[0]}. A message sent there never reaches the business.`)
   for (const [look, what] of SAMPLE_WORDS) if (look.test(page.text)) add('broken', 'sample-text', 'Sample text was never replaced', `The page still shows ${what}.`)
   const fake = [...shown, ...dialled].find(d => /^(?:\d{3}5550[01]\d\d|1234567890|0000000000)$/.test(d))
