@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+On a phone or tablet held sideways, or a page at 200 percent, the drawing stands
+beside the words. Before, it lay behind them and made them hard to read.
+
 ## 0.3.0, December 28, 2026
 
 Found now: more dead quote and booking buttons (booking services that are gone, buttons with nothing behind them, pages with no way to ask), phone numbers with too few or too many digits or two that look almost the same, misspelled email addresses, forms that can’t be sent, more things left over from website builders, pages in frames and redirect loops.
