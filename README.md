@@ -2,7 +2,7 @@
 
 **[Use it: alithm.dev/site-check](https://alithm.dev/site-check)**
 
-Type in a small business website. It opens the front page and up to five pages where customers ask for something, then says in plain words what doesn’t work.
+Type in a small business website. It opens the front page and up to five pages where customers ask for something, then says in plain words what doesn’t work. It also asks up to four booking links or PDF files whether they are still there.
 
 <img src="docs/phone.png" width="300" alt="Site Check on a phone, after opening six pages of a website and finding nothing broken">
 
@@ -14,11 +14,12 @@ Most website checkers give a score for speed and search. This one only asks: can
 
 ## What it looks for
 
-- Quote and booking buttons that go nowhere, or only back to the front page. If a script could still make one work, it says “tap this one yourself” and doesn’t call it broken
-- A phone number that can’t be tapped, or that dials another number than the one shown
-- Forms that are missing, or that send the answers without protection
-- Raw code, sample emails and sample addresses left over from the website builder
-- No phone layout, menu links that lead to an error, a broken certificate
+- Quote and booking buttons that go nowhere, only back to the front page, or to a page that is gone. If it isn’t sure, it says “tap this one yourself” and doesn’t call it broken
+- A phone number that can’t be tapped, dials another number than the one shown, or has the wrong number of digits. Two numbers that look almost the same
+- Email links with no address or a misspelled one
+- Forms that are missing, can’t be sent, or send the answers without protection
+- Raw code, sample emails, sample addresses, an old copyright year and empty social links left over from the website builder
+- No phone layout, menu links that lead to an error or in circles, pages in frames, odd letters, a broken certificate
 
 ## What it can’t see
 

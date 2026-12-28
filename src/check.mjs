@@ -1,11 +1,15 @@
 // Opens a website the way a customer would: the home page, then up to five pages where people ask for something.
+// Then it asks up to four more booking links and PDF files whether they are still there.
 // It only reads. It never fills in or sends a form, and never opens a private or local address.
-import { checkPage, merge, pagesToOpen } from './core.mjs'
+import { bare, checkPage, merge, pagesToOpen, sameSite, toUrl, WANTS } from './core.mjs'
 
 export const AGENT = 'Mozilla/5.0 (Linux; Android 15; Mobile) AppleWebKit/537.36 (compatible; AlithmSiteCheck/1.0; +https://alithm.dev/site-check)'
 const MOST_BYTES = 2_000_000
 
 export class NotAllowed extends Error {}
+class Loop extends Error {}
+// Booking links on other websites, and PDF files, are only asked whether they are still there.
+const MOST_TAPS = 4
 
 /** Makes a proper public web address out of what somebody typed, or says why not. */
 export function publicUrl(typed) {
@@ -65,7 +69,7 @@ export async function open(address, { fetch = globalThis.fetch, method = 'GET', 
     url = allow(new URL(to, url).href)
     if (stay && host(url) !== stay) return { url: url.href, left: true }
   }
-  throw new Error('It keeps sending visitors from one address to another')
+  throw new Loop('It keeps sending visitors from one address to another')
 }
 
 // A slow or silent site is not proof of a bad certificate, so only these count as one.
@@ -84,6 +88,8 @@ export async function checkSite(typed, options = {}) {
   for (let go = 0; go < 2 && !home; go++) {
     try { home = await open(asked.href, opts) } catch (e) {
       if (e instanceof NotAllowed) throw e
+      // Some sites send a visitor without cookies round and round, so this is not called broken.
+      if (e instanceof Loop) return { address: asked.href, state: 'no-answer', opened, notOpened: [{ page: asked.href, why: 'too many redirects' }], results: [{ level: 'unsure', id: 'loop', title: 'The website keeps redirecting', detail: 'It sent this checker in circles. Open it on a phone. If you see an error, have your host fix the redirect.', pages: [asked.href] }] }
       slow = !unsafe(e)
       closed = (e?.cause?.code || e?.code) === 'ECONNREFUSED'
       if (!slow) break
@@ -113,20 +119,64 @@ export async function checkSite(typed, options = {}) {
   const first = checkPage(home.html, home.url)
   found.push(...first.results)
   opened.push(home.url)
+  const homeUrl = new URL(home.url), key = u => bare(u) + u.search
+  const read = [{ url: home.url, ...first }], known = new Map([[key(homeUrl), first]]), tried = new Set()
+  const deadPage = (name, address, status, page) => ({ level: 'broken', id: 'dead-page', title: 'A menu link leads to an error page', detail: `${name ? `“${name.slice(0, 60)}”` : 'A link'} leads to ${new URL(address).pathname}, which answers with error ${status}. Fix the link or bring the page back.`, page })
   const next = pagesToOpen(first.page, home.url, options.pages ?? 5)
   const looked = await Promise.all(next.map(async p => {
     try { return { p, r: await open(p.href, { ...opts, stay: host(new URL(home.url)) }) } } catch (e) { return { p, e } }
   }))
   for (const { p, r, e } of looked) {
+    tried.add(key(new URL(p.href)))
+    if (e instanceof Loop) found.push({ level: 'unsure', id: 'loop', title: 'Tap this one yourself', detail: `${p.text ? `“${p.text.slice(0, 60)}”` : 'A link'} leads to ${new URL(p.href).pathname}, which kept redirecting. If your phone shows an error there, fix the link.`, page: home.url })
     if (r?.left) { notOpened.push({ page: p.href, why: 'leads to another website' }); continue }
     if (e || refused(r.status) || r.status > 500) { notOpened.push({ page: p.href, why: e ? 'no answer' : `answer ${r.status}` }); continue }
     if (r.status === 404 || r.status === 410 || r.status === 500) {
-      found.push({ level: 'broken', id: 'dead-page', title: 'A menu link leads to an error page', detail: `${p.text ? `“${p.text.slice(0, 60)}”` : 'A link'} leads to ${new URL(p.href).pathname}, which answers with error ${r.status}.`, page: home.url })
+      found.push(deadPage(p.text, p.href, r.status, home.url))
       continue
     }
-    if (!r.html || opened.includes(r.url)) continue
+    if (!r.html) continue
+    const seen = known.get(key(new URL(r.url)))
+    if (seen) { known.set(key(new URL(p.href)), seen); continue }
     opened.push(r.url)
-    found.push(...checkPage(r.html, r.url, home.url, first.asks).results)
+    const more = checkPage(r.html, r.url, home.url, first.asks)
+    found.push(...more.results)
+    read.push({ url: r.url, ...more })
+    known.set(key(new URL(r.url)), more).set(key(new URL(p.href)), more)
+  }
+
+  // Quote and booking buttons on every opened page: where do they end up?
+  const taps = new Map()
+  for (const { url, page } of read) {
+    const from = toUrl(page.base || '', url) || new URL(url)
+    for (const l of page.links) {
+      const u = toUrl((l.href || '').trim(), from)
+      if (!u || !/^https?:$/.test(u.protocol)) continue
+      u.hash = ''
+      const same = sameSite(u, homeUrl), wants = WANTS.test(l.text), there = known.get(key(u))
+      if (bare(u) === bare(new URL(url))) continue
+      if (there) {
+        if (wants && !there.reach && key(u) !== key(homeUrl)) found.push({ level: 'unsure', id: 'button-no-way', title: 'Tap this one yourself', detail: `“${l.text.slice(0, 60)}” opens ${u.pathname}, where no form, number or email was seen. Make sure people can ask there.`, page: url })
+        continue
+      }
+      // Never a link that could change something just by being opened.
+      if (tried.has(key(u)) || /cdn-cgi|add-to-cart|unsubscribe|logout|delete|cancel/i.test(u.href)) continue
+      if (/(^|\.)(facebook|instagram|twitter|x|youtube|linkedin|tiktok|yelp|google)\.com$/i.test(u.hostname)) continue
+      if (wants || (same && /\.pdf$/i.test(u.pathname))) taps.set(u.href, { href: u.href, text: l.text, same, page: url, rank: same ? (wants ? 1 : 2) : 0 })
+    }
+  }
+  const fetch = options.fetch || globalThis.fetch
+  let left = (options.pages ?? 5) && MOST_TAPS
+  const few = (...args) => left-- > 0 ? fetch(...args) : Promise.reject(new Error('enough'))
+  const tapped = await Promise.all([...taps.values()].sort((a, b) => a.rank - b.rank).slice(0, left).map(async t => {
+    try { return { t, r: await open(t.href, { ...opts, fetch: few, body: false, wait: Math.min(options.wait ?? 12_000, 6000), stay: t.same ? host(homeUrl) : undefined }) } } catch { return { t } }
+  }))
+  // Only “not found” and “gone” count. A service that blocks or stalls may work fine for people.
+  for (const { t, r } of tapped) {
+    if (r?.status !== 404 && r?.status !== 410) continue
+    const u = new URL(t.href)
+    if (t.same) found.push(deadPage(t.text, t.href, r.status, t.page))
+    else found.push({ level: 'broken', id: 'booking-gone', title: 'A button leads to a page that is gone', detail: `“${t.text.slice(0, 60)}” opens ${u.hostname}${u.pathname}, which answers with error ${r.status}. Copy the current link from that service onto the button.`, page: t.page })
   }
   return { address: home.url, state: 'checked', opened, notOpened, results: merge(found) }
 }
